@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyWeb · Liquid Glass</title>
+<meta name="description" content="MyWeb 液态玻璃重制版：Sky 工具、LifeTimer、MyAndLove">
+<style>
+:root{
+  --bg:#1a3446; --bg2:#0a151f; --ink:#edf3f7; --muted:#a9c0cf;
+  --accent:#a3bed0; --pink:#edf3f7; --glass:rgba(245,245,243,.07);
+  --glass-strong:rgba(245,245,243,.13); --line:rgba(245,245,243,.20);
+  --blob1:#3a617e; --blob2:#274b63; --blob3:#a3bed0;
+  --metal:linear-gradient(110deg,#ffffff 10%,#a3bed0 38%,#edf3f7 54%,#6d93ad 74%,#dbe9f2 92%);
+  --radius:28px; --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg2);color:var(--ink);min-height:100vh;overflow-x:hidden;
+  font-variant-numeric:tabular-nums;
+}
+/* ---- atmosphere background ---- */
+.sky{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(1100px 700px at 85% -10%,color-mix(in srgb,var(--blob1) 55%,transparent) 0%,transparent 60%),
+  radial-gradient(900px 650px at -10% 25%,color-mix(in srgb,var(--blob2) 60%,transparent) 0%,transparent 55%),
+  radial-gradient(800px 600px at 55% 115%,color-mix(in srgb,var(--blob3) 32%,transparent) 0%,transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2) 72%)}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;opacity:.55;will-change:transform}
+.blob.a{width:480px;height:480px;left:-120px;top:8%;background:var(--blob1);animation:drift 22s ease-in-out infinite alternate}
+.blob.b{width:420px;height:420px;right:-100px;top:38%;background:var(--blob2);opacity:.5;animation:drift 27s ease-in-out infinite alternate-reverse}
+.blob.c{width:360px;height:360px;left:38%;bottom:-160px;background:var(--blob3);opacity:.32;animation:drift 31s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.15)}}
+.grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---- liquid glass material ---- */
+.glass{
+  background:linear-gradient(135deg,var(--glass-strong),var(--glass) 45%,rgba(218,226,253,.04));
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -18px 32px rgba(255,255,255,.04),
+    inset 1px 0 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.45);
+  position:relative;
+}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(600px 200px at var(--mx,50%) var(--my,-20%),rgba(255,255,255,.18),transparent 60%);
+  opacity:0;transition:opacity .35s}
+.glass:hover::before{opacity:1}
+/* ---- nav: sliding glass pill ---- */
+header{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:40;width:min(1060px,calc(100% - 24px))}
+nav.glass{display:flex;align-items:center;gap:6px;padding:8px;border-radius:999px}
+.brand{font-weight:800;font-size:19px;letter-spacing:.02em;padding:6px 14px 6px 16px;white-space:nowrap;
+  background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{position:relative;display:flex;gap:2px;margin-left:auto}
+.pill{position:absolute;top:0;left:0;height:100%;border-radius:999px;z-index:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.10));
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.3);
+  transition:transform .55s var(--spring),width .55s var(--spring)}
+.tab{position:relative;z-index:1;border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;
+  padding:8px 16px;border-radius:999px;cursor:pointer;transition:color .25s;white-space:nowrap}
+.tab[aria-selected="true"]{color:#fff;font-weight:700}
+.tab:focus-visible,.card:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.search{display:flex;align-items:center;overflow:hidden;border-radius:999px;transition:background .3s}
+.search input{width:0;opacity:0;border:0;background:none;color:#fff;font:inherit;font-size:14px;
+  transition:width .5s var(--spring),opacity .3s;padding:8px 0}
+.search.open{background:rgba(255,255,255,.12)}
+.search.open input{width:150px;opacity:1;padding:8px 4px 8px 14px}
+.search button{border:0;background:none;color:var(--ink);cursor:pointer;padding:9px 12px;display:grid;place-items:center}
+main{width:min(1060px,calc(100% - 40px));margin:0 auto;padding:148px 0 70px}
+/* ---- hero ---- */
+.hero{text-align:center;padding:26px 10px 8px}
+.eyebrow{letter-spacing:.42em;font-size:12px;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(58px,11vw,124px);line-height:1.02;font-weight:900;letter-spacing:-.02em;margin:14px 0 10px;
+  background:var(--metal);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:metal 9s ease-in-out infinite alternate;filter:drop-shadow(0 10px 34px rgba(220,222,216,.20))}
+@keyframes metal{from{background-position:0% 0}to{background-position:100% 0}}
+.hero p{color:var(--muted);font-size:clamp(15px,2.2vw,18px);max-width:620px;margin:0 auto;line-height:1.75}
+.clock{margin:30px auto 6px;display:inline-flex;gap:26px;padding:16px 34px;border-radius:999px;flex-wrap:wrap;justify-content:center}
+.clock b{font-size:26px;display:block;line-height:1.15}
+.clock span{font-size:11.5px;color:var(--muted);letter-spacing:.18em}
+/* ---- cards ---- */
+section{margin-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 4px 18px}
+.sec-head h2{font-size:26px;font-weight:800}
+.sec-head span{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:18px}
+.card{display:block;text-decoration:none;color:inherit;padding:24px 24px 20px;overflow:hidden;
+  transition:transform .5s var(--spring),box-shadow .4s}
+.card:hover{transform:translateY(-6px) scale(1.012)}
+.card .icon{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;margin-bottom:16px;
+  background:linear-gradient(140deg,rgba(255,255,255,.30),rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px rgba(0,0,0,.3)}
+.card h3{font-size:19px;margin-bottom:7px}
+.card p{color:var(--muted);font-size:14px;line-height:1.7;min-height:48px}
+.card .go{margin-top:14px;font-size:13.5px;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:6px}
+.card .go svg{transition:transform .35s var(--spring)}
+.card:hover .go svg{transform:translateX(4px)}
+.card[hidden]{display:none}
+.wide{grid-column:span 2}
+@media(max-width:640px){.wide{grid-column:span 1}.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs .tab{padding:8px 9px;font-size:13px}.brand{display:none}.clock{gap:18px;padding:14px 22px;border-radius:32px}main{padding-top:118px}}
+/* life timer */
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:14px 0 8px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.meter i{display:block;height:100%;border-radius:99px;width:0;
+  background:var(--metal);transition:width 1s var(--spring)}
+.meter-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 16px 44px;line-height:2}
+footer a{color:var(--accent)}
+.reveal{opacity:.25;transform:translateY(18px);transition:opacity .7s ease,transform .7s var(--spring)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}.reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="sky"></div><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="grain"></div>
+
+<header><nav class="glass" aria-label="主导航">
+  <div class="brand">MyWeb</div>
+  <div class="tabs" role="tablist">
+    <div class="pill" id="pill"></div>
+    <button class="tab" role="tab" aria-selected="true" data-to="top">主页</button>
+    <button class="tab" role="tab" aria-selected="false" data-to="sky">Sky 工具</button>
+    <button class="tab" role="tab" aria-selected="false" data-to="life">LifeTimer</button>
+    <button class="tab" role="tab" aria-selected="false" data-to="love">MyAndLove</button>
+  </div>
+  <div class="search" id="searchBox">
+    <input id="searchInput" type="search" placeholder="搜索工具…" aria-label="搜索工具">
+    <button id="searchBtn" aria-label="搜索">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+  </div>
+</nav></header>
+
+<main id="top">
+  <div class="hero">
+    <div class="eyebrow">Tloml-Starry · Personal Site</div>
+    <h1>MyWeb</h1>
+    <p>一个聚合实用小工具与个人页面的小站。光遇工具、生命计时，还有一些留给重要的人的页面——现在装进一块液态玻璃里。</p>
+    <div class="clock glass" aria-label="当前时间">
+      <div><b id="clockTime">--:--:--</b><span>现在</span></div>
+      <div><b id="clockDate">----</b><span>日期</span></div>
+      <div><b id="yearPct">--%</b><span>今年已过</span></div>
+    </div>
+  </div>
+
+  <section id="sky" class="reveal">
+    <div class="sec-head"><h2>Sky · 光遇工具</h2><span>身高 / 碎片 / 光翼 / 活动倒计时</span></div>
+    <div class="grid">
+      <a class="card glass" data-name="身高查询 height" href="https://tloml-starry.github.io/MyWeb/Sky/HeightQuery/index.html">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></div>
+        <h3>身高查询</h3><p>测一测你的光崽有多高，最高最矮差多少。</p>
+        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="碎片查询 shard 红石 黑石" href="https://tloml-starry.github.io/MyWeb/Sky/ShardQuery/index.html">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 10l7 11 7-11z"/><path d="M5 10h14M12 3v18"/></svg></div>
+        <h3>碎片查询</h3><p>今天红石黑石落在哪、几点落，一查便知。</p>
+        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="光翼查询 wing" href="https://tloml-starry.github.io/MyWeb/Sky/WingQuery/index.html">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c8 0 16-6 16-16-6 0-12 3-14 9M4 20c0-6 2-10 6-13M4 20l4-4"/></svg></div>
+        <h3>光翼查询</h3><p>各图光翼点位与收集进度，漏了哪片一看就知道。</p>
+        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="魔药活动倒计时 potion countdown" href="https://tloml-starry.github.io/MyWeb/Sky/PotionCauldronEventCountdown/index.html">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12M8 3v5l-3.5 6a4 4 0 0 0 3.5 6h8a4 4 0 0 0 3.5-6L16 8V3"/><path d="M7.5 15h9"/></svg></div>
+        <h3>魔药活动倒计时</h3><p>活动还剩多久结束，别错过兑换时间。</p>
+        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="life" class="reveal">
+    <div class="sec-head"><h2>LifeTimer</h2><span>把时间看得见</span></div>
+    <div class="grid">
+      <div class="card glass wide" data-name="lifetimer 今年进度 时间">
+        <h3>今年的进度条</h3>
+        <div class="meter"><i id="yearBar"></i></div>
+        <div class="meter-row"><span id="yearDays">—</span><span id="yearLeft">—</span></div>
+        <p style="margin-top:12px">每一天都在往前走。原站里还有为家人和自己留的专属计时页。</p>
+        <a class="go" style="text-decoration:none" href="https://tloml-starry.github.io/MyWeb/LifeTimer/index.html">进入 LifeTimer
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a class="card glass" data-name="lifetimer 专属计时" href="https://tloml-starry.github.io/MyWeb/LifeTimer/index.html">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
+        <h3>专属计时页</h3><p>My / Father / Luo / Yue——给每个人的时间刻度。</p>
+        <div class="go">打开 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="love" class="reveal">
+    <div class="sec-head"><h2>MyAndLove</h2><span>留给重要的人</span></div>
+    <div class="grid">
+      <a class="card glass wide" data-name="myandlove 爱" href="https://tloml-starry.github.io/MyWeb/MyAndLove/index.html">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.8 5.2 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 18.8 5 21 6.8 21 9.6c0 3.7-3 6.9-9 10.9z"/></svg></div>
+        <h3>My And Love</h3><p>有些话不适合说出口，就做成一个页面放在这里。</p>
+        <div class="go">打开页面 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:54px;flex-wrap:wrap">
+    <span style="color:var(--muted);font-size:13px;letter-spacing:.14em">配色</span>
+    <div id="palettes" style="display:flex;gap:8px"></div>
+    <span id="paletteName" style="font-size:13.5px;font-weight:700">Nordic Fjord · 静奢</span>
+  </div>
+</main>
+
+<footer>
+  MyWeb · 液态玻璃重制版（静奢渐变 Nordic Fjord 配色，底部可切换你存的 20 组渐变（静奢 10 + 电影胶片 10））<br>
+  原站 <a href="https://tloml-starry.github.io/MyWeb/">tloml-starry.github.io/MyWeb</a> · 工具链接均指向原页面
+</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* sliding pill */
+const pill=$('#pill'), tabs=$$('.tab');
+function movePill(tab){pill.style.width=tab.offsetWidth+'px';pill.style.transform=`translateX(${tab.offsetLeft}px)`}
+function select(tab){tabs.forEach(t=>t.setAttribute('aria-selected',t===tab));movePill(tab);
+  document.getElementById(tab.dataset.to)?.scrollIntoView({behavior:'smooth',block:'start'})}
+tabs.forEach(t=>t.addEventListener('click',()=>select(t)));
+addEventListener('resize',()=>movePill($('.tab[aria-selected="true"]')));
+requestAnimationFrame(()=>movePill(tabs[0]));
+/* search expand + filter */
+const box=$('#searchBox'), input=$('#searchInput');
+$('#searchBtn').addEventListener('click',()=>{
+  box.classList.toggle('open');
+  if(box.classList.contains('open')) input.focus();
+  else{input.value='';filter('')}
+});
+input.addEventListener('input',()=>filter(input.value.trim().toLowerCase()));
+function filter(q){$$('.card[data-name]').forEach(c=>c.hidden=!!q&&!c.dataset.name.toLowerCase().includes(q))}
+/* specular highlight follows cursor */
+$$('.glass').forEach(el=>el.addEventListener('pointermove',e=>{
+  const r=el.getBoundingClientRect();
+  el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+  el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+}));
+/* clock + year progress */
+function tick(){
+  const now=new Date(), pad=n=>String(n).padStart(2,'0');
+  $('#clockTime').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  $('#clockDate').textContent=`${now.getMonth()+1}月${now.getDate()}日`;
+  const start=new Date(now.getFullYear(),0,1), end=new Date(now.getFullYear()+1,0,1);
+  const pct=(now-start)/(end-start)*100, days=Math.floor((now-start)/864e5)+1;
+  const total=Math.round((end-start)/864e5);
+  $('#yearPct').textContent=pct.toFixed(1)+'%';
+  $('#yearBar').style.width=pct+'%';
+  $('#yearDays').textContent=`${now.getFullYear()} 年第 ${days} 天 / 共 ${total} 天`;
+  $('#yearLeft').textContent=`还剩 ${total-days} 天`;
+}
+tick();setInterval(tick,1000);
+/* scroll reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.04,rootMargin:'0px 0px -6% 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+setTimeout(()=>$$('.reveal').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')}),600);
+
+/* palettes: user's saved 静奢 10 + 电影胶片 10, derived tokens */
+const GRADIENTS=[
+ ['Silver Noir · 静奢','#F5F5F3','#C4C5C1','#5A5C60','#131416'],
+ ['Cashmere Sand · 静奢','#F6F1E9','#DFD1BF','#9D8C7A','#2F2721'],
+ ['Velvet Bordeaux · 静奢','#F6ECEE','#D5A7B1','#7E3546','#2A0E16'],
+ ['Nordic Fjord · 静奢','#EDF3F7','#A3BED0','#3A617E','#0F1F2E'],
+ ['Smoked Iris · 静奢','#F2EEF6','#C8BCD6','#6D5B7E','#22192B'],
+ ['Amber Dusk · 静奢','#FAF2E2','#E4BE82','#A66332','#2C170C'],
+ ['Champagne Slate · 静奢','#F9F5EB','#E2D4B7','#8B8780','#242321'],
+ ['Venetian Clay · 静奢','#F8ECE4','#DFB39E','#A85848','#3B1E1B'],
+ ['Obsidian Pine · 静奢','#E8EFEA','#8FA89B','#1E4D45','#0B1F1C'],
+ ['Kyoto Matcha · 静奢','#F5F3E8','#C9CFAF','#68734A','#252A18'],
+ ['Parisian Dawn · 胶片','#F8F2EC','#D6A4A8','#5E768E','#171C24'],
+ ['Nordic Winter · 胶片','#EFF4F6','#9CB8C6','#33585E','#0D171C'],
+ ['Tokyo Midnight · 胶片','#F4E6D2','#E59654','#1F6E6A','#0A1114'],
+ ['California Haze · 胶片','#FCE3C4','#E08266','#6A587B','#181722'],
+ ['Hong Kong 1962 · 胶片','#F7DFC2','#B23532','#265952','#120A0A'],
+ ['Arrakis Gold · 胶片','#FAF0DC','#E2AF6F','#9E5B34','#1A130F'],
+ ['Ocean Solitude · 胶片','#EAF3F5','#7B9B9E','#244A73','#07111F'],
+ ['Silver Gelatin · 胶片','#F4F3EE','#BABBB1','#545558','#0D0E10'],
+ ['Roman Afternoon · 胶片','#FAF1E1','#D97B54','#5E6B47','#1C1612'],
+ ['Seoul Afterglow · 胶片','#F2EDF6','#D4789E','#3A589C','#0C1020'],
+];
+const mix=(a,b,t)=>{const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
+  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const palBox=document.getElementById('palettes');
+function applyPalette(i){
+  const [name,c1,c2,c3,c4]=GRADIENTS[i], r=document.documentElement.style;
+  r.setProperty('--bg',mix(c4,c3,.28)); r.setProperty('--bg2',mix(c4,'#000000',.35));
+  r.setProperty('--ink',c1); r.setProperty('--muted',mix(c1,c3,.42)); r.setProperty('--accent',c2);
+  r.setProperty('--pink',c1); r.setProperty('--blob1',c3); r.setProperty('--blob2',mix(c3,c4,.45)); r.setProperty('--blob3',c2);
+  r.setProperty('--metal',`linear-gradient(110deg,#ffffff 10%,${c2} 38%,${c1} 54%,${mix(c2,c3,.5)} 74%,${mix(c1,c2,.4)} 92%)`);
+  r.setProperty('--glass',mix(c1,c4,.92)+'14'); r.setProperty('--line',c1+'33');
+  document.getElementById('paletteName').textContent=name;
+  [...palBox.children].forEach((c,j)=>{c.style.borderColor=j===i?'#fff':'rgba(255,255,255,.25)';c.style.transform=j===i?'scale(1.16)':''});
+  try{localStorage.setItem('myweb-palette',i)}catch(e){}
+}
+GRADIENTS.forEach(([name,c1,c2,c3,c4],i)=>{
+  const b=document.createElement('button');
+  b.title=name;b.setAttribute('aria-label','配色 '+name);
+  b.style.cssText=`width:34px;height:34px;border-radius:50%;cursor:pointer;background:linear-gradient(120deg,${c1},${c2} 38%,${c3} 72%,${c4});border:2px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.34,1.56,.64,1)`;
+  b.addEventListener('click',()=>applyPalette(i));
+  palBox.appendChild(b);
+});
+const q=new URLSearchParams(location.search).get('pal');
+applyPalette(q!==null?Math.min(19,Math.max(0,+q||0)):(localStorage.getItem('myweb-palette')!==null?+localStorage.getItem('myweb-palette'):3));
+</script>
+</body>
+</html>
