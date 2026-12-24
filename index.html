@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyWeb · Liquid Glass</title>
-<meta name="description" content="MyWeb 液态玻璃重制版：Sky 工具、LifeTimer、MyAndLove">
+<meta name="description" content="MyWeb 液态玻璃重制版：Voidborn 光遇工具、MyAndLove">
 <style>
 :root{
   --bg:#1a3446; --bg2:#0a151f; --ink:#edf3f7; --muted:#a9c0cf;
@@ -131,7 +131,7 @@ footer a{color:var(--accent)}
     <div class="pill" id="pill"></div>
     <button class="tab" role="tab" aria-selected="true" data-to="top">主页</button>
     <button class="tab" role="tab" aria-selected="false" data-to="sky">Sky 工具</button>
-    <button class="tab" role="tab" aria-selected="false" data-to="life">LifeTimer</button>
+    <button class="tab" role="tab" aria-selected="false" data-to="sky">Voidborn</button>
     <button class="tab" role="tab" aria-selected="false" data-to="love">MyAndLove</button>
   </div>
   <div class="search" id="searchBox">
@@ -146,7 +146,7 @@ footer a{color:var(--accent)}
   <div class="hero">
     <div class="eyebrow">Tloml-Starry · Personal Site</div>
     <h1>MyWeb</h1>
-    <p>一个聚合实用小工具与个人页面的小站。光遇工具、生命计时，还有一些留给重要的人的页面——现在装进一块液态玻璃里。</p>
+    <p>一个聚合实用小工具与个人页面的小站。光遇工具直达 Voidborn，还有一些留给重要的人的页面——现在装进一块液态玻璃里。</p>
     <div class="clock glass" aria-label="当前时间">
       <div><b id="clockTime">--:--:--</b><span>现在</span></div>
       <div><b id="clockDate">----</b><span>日期</span></div>
@@ -155,49 +155,52 @@ footer a{color:var(--accent)}
   </div>
 
   <section id="sky" class="reveal">
-    <div class="sec-head"><h2>Sky · 光遇工具</h2><span>身高 / 碎片 / 光翼 / 活动倒计时</span></div>
+    <div class="sec-head"><h2>Voidborn · 枯昼</h2><span>光遇工具站，点卡片直达对应模块</span></div>
     <div class="grid">
-      <a class="card glass" data-name="身高查询 height" href="https://tloml-starry.github.io/MyWeb/Sky/HeightQuery/index.html">
-        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></div>
-        <h3>身高查询</h3><p>测一测你的光崽有多高，最高最矮差多少。</p>
-        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      <a class="card glass" data-name="每日任务 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/daily-quest">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M4 9h16M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg></div>
+        <h3>每日任务</h3><p>今天的任务、大蜡烛位置，国际服实时数据。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
       </a>
-      <a class="card glass" data-name="碎片查询 shard 红石 黑石" href="https://tloml-starry.github.io/MyWeb/Sky/ShardQuery/index.html">
-        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 10l7 11 7-11z"/><path d="M5 10h14M12 3v18"/></svg></div>
-        <h3>碎片查询</h3><p>今天红石黑石落在哪、几点落，一查便知。</p>
-        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      <a class="card glass" data-name="落石查询 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/shards">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 10l7 11 7-11zM5 10h14M12 3v18"/></svg></div>
+        <h3>落石查询</h3><p>红石黑石落点与时间，国际服国服都能查。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
       </a>
-      <a class="card glass" data-name="光翼查询 wing" href="https://tloml-starry.github.io/MyWeb/Sky/WingQuery/index.html">
+      <a class="card glass" data-name="身高档案 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/height">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></div>
+        <h3>身高档案</h3><p>粘贴外观码或藏宝阁链接，生成身高档案卡。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="装扮图鉴 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/outfit-catalog">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/></svg></div>
+        <h3>装扮图鉴</h3><p>1301 件装扮全图鉴，绝版与等复刻分得清清楚楚。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="物品出处 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/item-source">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-3.8-3.8"/></svg></div>
+        <h3>物品出处</h3><p>每件物品来自哪季哪位先祖、多少钱、还回不回来。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="解锁目标 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/unlock-goals">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></div>
+        <h3>解锁目标</h3><p>勾选想要的物品，算还差多少蜡烛爱心、还要攒几天。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="光翼清单 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/wing-checklist">
         <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c8 0 16-6 16-16-6 0-12 3-14 9M4 20c0-6 2-10 6-13M4 20l4-4"/></svg></div>
-        <h3>光翼查询</h3><p>各图光翼点位与收集进度，漏了哪片一看就知道。</p>
-        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+        <h3>光翼清单</h3><p>永久翼与各图光翼点位，斗篷等级一目了然。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
       </a>
-      <a class="card glass" data-name="魔药活动倒计时 potion countdown" href="https://tloml-starry.github.io/MyWeb/Sky/PotionCauldronEventCountdown/index.html">
-        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12M8 3v5l-3.5 6a4 4 0 0 0 3.5 6h8a4 4 0 0 0 3.5-6L16 8V3"/><path d="M7.5 15h9"/></svg></div>
-        <h3>魔药活动倒计时</h3><p>活动还剩多久结束，别错过兑换时间。</p>
-        <div class="go">打开工具 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      <a class="card glass" data-name="衣橱拼搭 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/closet">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-3 2v10H6V11L3 9zM9 3a3 3 0 0 0 6 0"/></svg></div>
+        <h3>衣橱拼搭</h3><p>10 槽位自由拼搭，导出穿搭卡分享。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
       </a>
     </div>
   </section>
 
-  <section id="life" class="reveal">
-    <div class="sec-head"><h2>LifeTimer</h2><span>把时间看得见</span></div>
-    <div class="grid">
-      <div class="card glass wide" data-name="lifetimer 今年进度 时间">
-        <h3>今年的进度条</h3>
-        <div class="meter"><i id="yearBar"></i></div>
-        <div class="meter-row"><span id="yearDays">—</span><span id="yearLeft">—</span></div>
-        <p style="margin-top:12px">每一天都在往前走。原站里还有为家人和自己留的专属计时页。</p>
-        <a class="go" style="text-decoration:none" href="https://tloml-starry.github.io/MyWeb/LifeTimer/index.html">进入 LifeTimer
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-      </div>
-      <a class="card glass" data-name="lifetimer 专属计时" href="https://tloml-starry.github.io/MyWeb/LifeTimer/index.html">
-        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
-        <h3>专属计时页</h3><p>My / Father / Luo / Yue——给每个人的时间刻度。</p>
-        <div class="go">打开 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
-      </a>
-    </div>
-  </section>
+  
 
   <section id="love" class="reveal">
     <div class="sec-head"><h2>MyAndLove</h2><span>留给重要的人</span></div>
@@ -224,7 +227,7 @@ footer a{color:var(--accent)}
 
 <footer>
   MyWeb · 液态玻璃重制版（静奢渐变 Nordic Fjord 配色，底部可切换你存的 20 组渐变（静奢 10 + 电影胶片 10））<br>
-  原站 <a href="https://tloml-starry.github.io/MyWeb/">tloml-starry.github.io/MyWeb</a> · 工具链接均指向原页面
+  原站 <a href="https://tloml-starry.github.io/MyWeb/">tloml-starry.github.io/MyWeb</a> · 光遇工具直达 Voidborn
 </footer>
 
 <script>
@@ -261,9 +264,6 @@ function tick(){
   const pct=(now-start)/(end-start)*100, days=Math.floor((now-start)/864e5)+1;
   const total=Math.round((end-start)/864e5);
   $('#yearPct').textContent=pct.toFixed(1)+'%';
-  $('#yearBar').style.width=pct+'%';
-  $('#yearDays').textContent=`${now.getFullYear()} 年第 ${days} 天 / 共 ${total} 天`;
-  $('#yearLeft').textContent=`还剩 ${total-days} 天`;
 }
 tick();setInterval(tick,1000);
 /* scroll reveal */
