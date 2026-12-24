@@ -115,6 +115,16 @@ section{margin-top:56px}
   border:1px solid rgba(255,255,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
 .person h3{font-size:23px;letter-spacing:.04em}
 .person p{min-height:0}
+.today{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+@media(max-width:760px){.today{grid-template-columns:1fr}}
+.today .card{padding:24px}
+.today h3{font-size:19px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline}
+.today h3 span{font-size:12.5px;color:var(--muted);font-weight:500}
+.quest{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.55}
+.quest i{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:var(--bg2);background:linear-gradient(135deg,#fff,var(--accent));margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{padding:8px 14px;border-radius:999px;font-size:14px;background:var(--glass);border:1px solid var(--line)}
+.today .src{margin-top:14px;font-size:12.5px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 16px 44px;line-height:2}
 footer a{color:var(--accent)}
 .reveal{opacity:.25;transform:translateY(18px);transition:opacity .7s ease,transform .7s var(--spring)}
@@ -146,15 +156,31 @@ footer a{color:var(--accent)}
 
 <main id="top">
   <div class="hero">
-    <div class="eyebrow">Tloml-Starry · Personal Site</div>
+    <div class="eyebrow">Voidborn · 枯昼 · Sky 光遇工具站</div>
     <h1>MyWeb</h1>
-    <p>一个聚合实用小工具与个人页面的小站。光遇工具直达 Voidborn，还有一些留给重要的人的页面——现在装进一块液态玻璃里。</p>
+    <p>Voidborn 的液态玻璃门户：今日任务与大蜡烛实时同步，全部模块一键直达，还有一些留给重要的人的页面。</p>
     <div class="clock glass" aria-label="当前时间">
       <div><b id="clockTime">--:--:--</b><span>现在</span></div>
       <div><b id="clockDate">----</b><span>日期</span></div>
       <div><b id="yearPct">--%</b><span>今年已过</span></div>
     </div>
   </div>
+
+  <section id="today" class="reveal">
+    <div class="sec-head"><h2>今日光遇</h2><span>与 Voidborn 同源数据 · skydata 实时拉取</span></div>
+    <div class="today">
+      <div class="card glass">
+        <h3>每日任务 <span id="questDate">加载中…</span></h3>
+        <div id="questList"><div class="quest"><i>·</i>正在从 skydata 拉取今日任务…</div></div>
+        <div class="src">数据源 VoidCipher3/skydata（Voidborn 每日任务同源）· <a href="https://hly-0601.github.io/voidborn/#/daily-quest" style="color:var(--accent)">在 Voidborn 查看</a></div>
+      </div>
+      <div class="card glass">
+        <h3>大蜡烛 / 季蜡 <span id="candleDate"></span></h3>
+        <div class="chips" id="candleList"><span class="chip">加载中…</span></div>
+        <div class="src" id="skyUpdated"></div>
+      </div>
+    </div>
+  </section>
 
   <section id="sky" class="reveal">
     <div class="sec-head"><h2>Voidborn · 枯昼</h2><span>光遇工具站，点卡片直达对应模块</span></div>
@@ -199,10 +225,28 @@ footer a{color:var(--accent)}
         <h3>衣橱拼搭</h3><p>10 槽位自由拼搭，导出穿搭卡分享。</p>
         <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
       </a>
+      <a class="card glass" data-name="先祖图鉴 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/spirit-catalog">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4-3.5-8-6.6-8-11a8 8 0 0 1 16 0c0 4.4-4 7.5-8 11zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></div>
+        <h3>先祖图鉴</h3><p>全部 240 位先祖，兑换树与花费口径齐全。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="复刻规划 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/planner">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h13M4 12h13M4 18h9M16 15l2 2 4-4"/></svg></div>
+        <h3>复刻规划</h3><p>心愿清单与期限适配，复刻来了不慌。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="季节计算 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/season-calc">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 13h.01M12 13h.01M15 13h.01M9 17h.01M12 17h.01M15 17h.01"/></svg></div>
+        <h3>季节计算</h3><p>季蜡够不够毕业，算完再决定买不买季卡。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
+      <a class="card glass" data-name="乐谱琴窗 voidborn 枯昼" href="https://hly-0601.github.io/voidborn/#/music">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></div>
+        <h3>乐谱琴窗</h3><p>远程曲库一万六千首，搜到就能弹。</p>
+        <div class="go">进入 Voidborn <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+      </a>
     </div>
   </section>
-
-  
 
   <section id="love" class="reveal">
     <div class="sec-head"><h2>MyAndLove</h2><span>留给重要的人</span></div>
@@ -229,9 +273,32 @@ footer a{color:var(--accent)}
 
 <footer>
   MyWeb · 液态玻璃重制版（静奢渐变 Nordic Fjord 配色，底部可切换你存的 20 组渐变（静奢 10 + 电影胶片 10））<br>
-  原站 <a href="https://tloml-starry.github.io/MyWeb/">tloml-starry.github.io/MyWeb</a> · 光遇工具直达 Voidborn
+  主站 <a href="https://hly-0601.github.io/voidborn/">hly-0601.github.io/voidborn</a> · 数据与 Voidborn 同源（skydata）
 </footer>
 
+<script>
+(async()=>{
+  const urls=['https://voidcipher3.github.io/skydata/data.json','https://cdn.jsdelivr.net/gh/VoidCipher3/skydata@main/data.json','https://raw.githubusercontent.com/VoidCipher3/skydata/main/data.json'];
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  for(const u of urls){
+    try{
+      const r=await fetch(u,{cache:'no-store'}); if(!r.ok) continue;
+      const d=await r.json(), cn=d.cn||d.tw||d.en;
+      const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+      let quests=cn.quests_today,candles=cn.candles_today,date=cn.date_today;
+      if(cn.date_tomorrow===today&&cn.date_today!==today){quests=cn.quests_tomorrow;candles=cn.candles_tomorrow;date=cn.date_tomorrow;}
+      document.getElementById('questDate').textContent=date+(date===today?' · 今天':'');
+      document.getElementById('candleDate').textContent=date;
+      document.getElementById('questList').innerHTML=(quests&&quests.length?quests:['暂无数据']).map((q,i)=>`<div class="quest"><i>${i+1}</i>${esc(q)}</div>`).join('');
+      document.getElementById('candleList').innerHTML=(candles&&candles.length?candles:['暂无数据']).map(c=>`<span class="chip">${esc(c)}</span>`).join('');
+      document.getElementById('skyUpdated').textContent='skydata 更新于 '+(d.updated_at||'');
+      return;
+    }catch(e){}
+  }
+  document.getElementById('questList').innerHTML='<div class="quest"><i>!</i>拉取失败，点下方链接去 Voidborn 查看。</div>';
+  document.getElementById('candleList').innerHTML='<span class="chip">拉取失败</span>';
+})();
+</script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* sliding pill */
