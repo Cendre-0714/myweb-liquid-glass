@@ -60,7 +60,7 @@ nav.glass{display:flex;align-items:center;gap:6px;padding:8px;border-radius:999p
   background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.10));
   border:1px solid rgba(255,255,255,.4);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.3);
-  transition:transform .55s var(--spring),width .55s var(--spring)}
+  will-change:transform,width}
 .tab{position:relative;z-index:1;border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;
   padding:8px 16px;border-radius:999px;cursor:pointer;transition:color .25s;white-space:nowrap}
 .tab[aria-selected="true"]{color:#fff;font-weight:700}
@@ -91,8 +91,8 @@ section{margin-top:56px}
 .sec-head span{color:var(--muted);font-size:13.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:18px}
 .card{display:block;text-decoration:none;color:inherit;padding:24px 24px 20px;overflow:hidden;
-  transition:transform .5s var(--spring),box-shadow .4s}
-.card:hover{transform:translateY(-6px) scale(1.012)}
+  transition:box-shadow .4s;will-change:transform}
+.card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 30px 70px rgba(0,0,0,.5)}
 .card .icon{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;margin-bottom:16px;
   background:linear-gradient(140deg,rgba(255,255,255,.30),rgba(255,255,255,.07));
   border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px rgba(0,0,0,.3)}
@@ -301,14 +301,57 @@ footer a{color:var(--accent)}
 </script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-/* sliding pill */
-const pill=$('#pill'), tabs=$$('.tab');
-function movePill(tab){pill.style.width=tab.offsetWidth+'px';pill.style.transform=`translateX(${tab.offsetLeft}px)`}
+/* iOS liquid-glass spring physics (RK4 damped oscillator, from ios_liquid_glass_ui_motion.html) */
+const SPRING_PRESS={omega:16,zeta:.6},SPRING_HX={omega:17,zeta:.42},SPRING_HY={omega:12,zeta:.34};
+class Spring{constructor(v,{omega,zeta}){this.x=v;this.v=0;this.target=v;this.omega=omega;this.zeta=zeta}
+  set(t){this.target=t} snap(t){this.x=t;this.v=0;this.target=t}
+  step(dt){const w=this.omega,z=this.zeta,t=this.target,a=(x,v)=>-2*z*w*v-w*w*(x-t);
+    const k1x=this.v,k1v=a(this.x,this.v),k2x=this.v+.5*dt*k1v,k2v=a(this.x+.5*dt*k1x,k2x),
+    k3x=this.v+.5*dt*k2v,k3v=a(this.x+.5*dt*k2x,k3x),k4x=this.v+dt*k3v,k4v=a(this.x+dt*k3x,k4x);
+    this.x+=dt/6*(k1x+2*k2x+2*k3x+k4x);this.v+=dt/6*(k1v+2*k2v+2*k3v+k4v);
+    if(Math.abs(this.x-t)<.0005&&Math.abs(this.v)<.001){this.x=t;this.v=0}return this.x}
+  get done(){return this.x===this.target&&this.v===0}}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const springs=new Set();let rafId=0,lastT=0;
+function runSprings(){if(rafId)return;lastT=performance.now();
+  const frame=now=>{const dt=Math.min(.032,(now-lastT)/1000);lastT=now;let alive=false;
+    springs.forEach(fn=>{if(fn(dt))alive=true});
+    rafId=alive?requestAnimationFrame(frame):0};
+  rafId=requestAnimationFrame(frame)}
+function drive(fn){springs.add(fn);runSprings()}
+/* sliding pill on springs */
+const pill=$('#pill'),tabs=$$('.tab');
+const pillX=new Spring(0,SPRING_PRESS),pillW=new Spring(0,SPRING_PRESS),pillPress=new Spring(0,SPRING_PRESS);
+let pillInit=false;
+function renderPill(){pill.style.width=pillW.x+'px';
+  pill.style.transform=`translateX(${pillX.x}px) scale(${1+pillPress.x*.06},${1-pillPress.x*.04})`}
+drive(dt=>{if(reduced){pillX.snap(pillX.target);pillW.snap(pillW.target);pillPress.snap(pillPress.target)}
+  pillX.step(dt);pillW.step(dt);pillPress.step(dt);renderPill();
+  return !(pillX.done&&pillW.done&&pillPress.done)});
+function movePill(tab){if(!tab)return;
+  if(!pillInit){pillX.snap(tab.offsetLeft);pillW.snap(tab.offsetWidth);pillInit=true;renderPill();return}
+  pillX.set(tab.offsetLeft);pillW.set(tab.offsetWidth);runSprings()}
 function select(tab){tabs.forEach(t=>t.setAttribute('aria-selected',t===tab));movePill(tab);
-  document.getElementById(tab.dataset.to)?.scrollIntoView({behavior:'smooth',block:'start'})}
-tabs.forEach(t=>t.addEventListener('click',()=>select(t)));
-addEventListener('resize',()=>movePill($('.tab[aria-selected="true"]')));
+  document.getElementById(tab.dataset.to)?.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}
+tabs.forEach(t=>{t.addEventListener('click',()=>select(t));
+  t.addEventListener('pointerdown',()=>{pillPress.set(1);runSprings()});
+  ['pointerup','pointerleave'].forEach(e=>t.addEventListener(e,()=>{pillPress.set(0);runSprings()}))});
+addEventListener('resize',()=>{pillInit=false;movePill($('.tab[aria-selected="true"]'))});
 requestAnimationFrame(()=>movePill(tabs[0]));
+/* cards: hover parallax + press squash, spring-driven */
+$$('.card').forEach(card=>{
+  const hx=new Spring(0,SPRING_HX),hy=new Spring(0,SPRING_HY),pr=new Spring(0,SPRING_PRESS);
+  let lift=0;
+  drive(dt=>{if(reduced){hx.snap(0);hy.snap(0);pr.snap(pr.target)}
+    hx.step(dt);hy.step(dt);pr.step(dt);
+    card.style.transform=`translate(${hx.x}px,${hy.x-lift}px) scale(${1-pr.x*.025})`;
+    return !(hx.done&&hy.done&&pr.done&&lift===0)});
+  card.addEventListener('pointermove',e=>{if(reduced)return;const r=card.getBoundingClientRect();
+    hx.set(((e.clientX-r.left)/r.width-.5)*9);hy.set(((e.clientY-r.top)/r.height-.5)*7);lift=4;runSprings()});
+  card.addEventListener('pointerleave',()=>{hx.set(0);hy.set(0);lift=0;pr.set(0);runSprings()});
+  card.addEventListener('pointerdown',()=>{pr.set(1);runSprings()});
+  card.addEventListener('pointerup',()=>{pr.set(0);runSprings()});
+});
 /* search expand + filter */
 const box=$('#searchBox'), input=$('#searchInput');
 $('#searchBtn').addEventListener('click',()=>{
